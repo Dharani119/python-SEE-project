@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Manager Dashboard</h2>
+
+<h3>Currently Parked Vehicles</h3>
+
+<table border="1">
+    <tr>
+        <th>Slot Number</th>
+        <th>Vehicle Number</th>
+        <th>Vehicle Type</th>
+        <th>Entry Time</th>
+    </tr>
+
+    {% for vehicle in vehicles %}
+    <tr>
+        <td>{{ vehicle.slot_number }}</td>
+        <td>{{ vehicle.vehicle_number }}</td>
+        <td>{{ vehicle.vehicle_type }}</td>
+        <td>{{ vehicle.entry_time }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<a href="{{ url_for('logout') }}">Logout</a>
+
+{% endblock %}

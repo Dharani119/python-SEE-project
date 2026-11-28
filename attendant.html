@@ -1,0 +1,135 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h2>Attendant Dashboard</h2>
+        <p>Manage vehicle entry, exit and parking slots.</p>
+    </div>
+    <span class="role-label">ATTENDANT</span>
+</div>
+
+<!-- Parking statistics -->
+<div class="stats">
+
+    <div class="stat-card">
+        <div class="stat-icon">🟢</div>
+        <h3>Free Slots</h3>
+        <p class="free-number">{{ free_slots }}</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">🔴</div>
+        <h3>Occupied Slots</h3>
+        <p class="occupied-number">{{ occupied_slots }}</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">🅿</div>
+        <h3>Total Slots</h3>
+        <p>{{ free_slots + occupied_slots }}</p>
+    </div>
+
+</div>
+
+<!-- Vehicle forms -->
+<div class="form-grid">
+
+    <div class="card">
+        <h3>🚘 Vehicle Entry</h3>
+        <p class="card-description">Register a new vehicle.</p>
+
+        <form method="POST" action="{{ url_for('entry') }}">
+
+            <label>Vehicle Number</label>
+            <input
+                type="text"
+                name="vehicle_number"
+                placeholder="Example: KA01AB1234"
+                required
+            >
+
+            <label>Vehicle Type</label>
+            <select name="vehicle_type" required>
+                <option value="">Select vehicle type</option>
+                <option value="Car">Car</option>
+                <option value="Bike">Bike</option>
+            </select>
+
+            <button type="submit" class="full-btn">Park Vehicle</button>
+
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>🚗 Vehicle Exit</h3>
+        <p class="card-description">Register vehicle exit and calculate fee.</p>
+
+        <form method="POST" action="{{ url_for('vehicle_exit') }}">
+
+            <label>Vehicle Number</label>
+            <input
+                type="text"
+                name="vehicle_number"
+                placeholder="Enter vehicle number"
+                required
+            >
+
+            <label>Exit Date and Time</label>
+            <input type="datetime-local" name="exit_time" required>
+
+            <button type="submit" class="exit-btn full-btn">Calculate Fee & Exit</button>
+
+        </form>
+    </div>
+
+</div>
+
+<!-- Parking slot table -->
+<div class="card table-card">
+    <h3>Parking Slot Details</h3>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Slot Number</th>
+                    <th>Vehicle Type</th>
+                    <th>Vehicle Number</th>
+                    <th>Status</th>
+                    <th>Entry Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for slot in slots %}
+                <tr>
+                    <td><strong>{{ slot.slot_number }}</strong></td>
+                    <td>{{ slot.vehicle_type }}</td>
+                    <td>{{ slot.vehicle_number or "-" }}</td>
+
+                    <td>
+                        {% if slot.vehicle_number %}
+                            <span class="status occupied">Occupied</span>
+                        {% else %}
+                            <span class="status free">Free</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if slot.entry_time %}
+                            {{ slot.entry_time.replace("T", " ") }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
